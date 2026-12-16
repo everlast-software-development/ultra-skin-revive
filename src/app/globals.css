@@ -1,26 +1,153 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------ */
+/*  Ultra Skin Revive — design tokens                                  */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* palette */
+  --color-ink: #3b3b3b; /* primary text, dark buttons */
+  --color-ink-soft: #6b6b6b; /* secondary text */
+  --color-ink-mute: #9a9a9a; /* tertiary / captions */
+  --color-paper: #ffffff;
+  --color-mist: #f4f4f4; /* light grey section bg (ethos) */
+  --color-card: #f4f4f4; /* value cards */
+  --color-night: #222222; /* dark sections (journal, newsletter card) */
+  --color-night-soft: #2c2c2c;
+  --color-blush: #f0ccce; /* Glow Ritual product cards */
+  --color-taupe: #d8d0c5; /* Botanic Blends product cards */
+  --color-sand: #ecdfd6; /* offer panel / warm neutral */
+  --color-cream: #f3ece4;
+  --color-lilac: #c9b6e4;
+  --color-line: #e6e6e6;
+
+  /* type */
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-caslon), ui-serif, Georgia, serif;
+
+  /* easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* page side margin — use var(--page-x) for anything that must line up with px-page */
+    --page-x: clamp(1.25rem, 4.635vw, 7.5rem);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------ */
+/*  Typographic utilities                                              */
+/* ------------------------------------------------------------------ */
+
+/* Grotesk display caps — "CLEAN, CONSCIOUS" / "RADICAL" style */
+@utility display {
+  font-family: var(--font-sans);
+  font-weight: 550;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.92;
+}
+
+/* Grotesk, sentence case — "Pure Brilliance" style titles */
+@utility title {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Elegant italic serif accent — "skincare." / "Nature" style */
+@utility serif-i {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+/* Small uppercase label used in pills, nav, captions */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Horizontal page padding matching the reference (89px on 1920 wide) */
+@utility px-page {
+  padding-inline: var(--page-x);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Animation helpers                                                  */
+/* ------------------------------------------------------------------ */
+
+/* SplitText line masks */
+/* Padding (cancelled by equal negative margins) gives the italic overhang,
+   ascenders and descenders room inside the mask, so nothing is cropped. */
+.split-line-mask {
+  overflow: clip;
+  padding: 0.16em 0.18em 0.22em;
+  margin: -0.16em -0.18em -0.22em;
+}
+
+/* Elements animated by GSAP start hidden only when JS is running,
+   so the page is still readable without JS. */
+.js [data-reveal="fade"] {
+  opacity: 0;
+}
+
+/* SplitReveal headings stay hidden until GSAP has split them */
+.js .split-hide {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal="fade"] {
+    opacity: 1;
+  }
+  .js .split-hide {
+    visibility: visible;
+  }
 }

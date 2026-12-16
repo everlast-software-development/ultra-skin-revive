@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ultra Skin Revive
 
-## Getting Started
+A premium, motion-rich landing page for the Ultra Skin Revive skincare brand, built with
+**Next.js 16 (App Router)**, **Tailwind CSS v4**, **GSAP 3** (ScrollTrigger, SplitText,
+DrawSVG, Draggable, Inertia) and **Lenis** smooth scrolling.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
+npm start       # serve the production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/
+    layout.tsx          fonts (Figtree + Libre Caslon Condensed), metadata, SmoothScroll provider
+    page.tsx            composes the sections
+    globals.css         design tokens (@theme), type utilities (display / title / serif-i / eyebrow)
+  components/
+    providers/SmoothScroll.tsx   Lenis driven by gsap.ticker, synced with ScrollTrigger
+    layout/Header.tsx            fixed header: transparent over hero, frosted after, hide-on-scroll
+    layout/Footer.tsx            newsletter band + footer
+    sections/*                   Hero, Values, ExploreIntro, CollectionShowcase, Ethos, Offer, Journal, Connect
+    collection/*                 ProductCard + draggable ProductCarousel
+    anim/*                       SplitReveal, Reveal, Parallax, ImageReveal, DrawLine
+    ui/*                         ArrowButton, CircleLink, PillButton, Tag, Logo, icons
+  lib/
+    gsap.ts             single place where GSAP plugins are registered (+ custom eases)
+    data.ts             all copy: products, values, journal posts, footer links
+public/images/          WebP photography generated with Figma AI (Figma file: "Ultra Skin Revive — Site Imagery")
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Editing content
 
-## Learn More
+All text, products and prices live in `src/lib/data.ts`. Product images are in
+`public/images/products/` (1024×1280, background colour matches the card colour).
 
-To learn more about Next.js, take a look at the following resources:
+## Motion notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Smooth scroll: Lenis (`lerp 0.085`) runs on GSAP's ticker so scroll and ScrollTrigger share one frame loop.
+- All animations respect `prefers-reduced-motion`.
+- GSAP plugins are imported only from `@/lib/gsap`.

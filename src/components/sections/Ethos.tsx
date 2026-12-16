@@ -1,0 +1,297 @@
+"use client";
+
+import { useRef, type SVGProps } from "react";
+import Image from "next/image";
+import CircleLink from "@/components/ui/CircleLink";
+import Tag from "@/components/ui/Tag";
+import { ethosPoints } from "@/lib/data";
+import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { cn } from "@/lib/cn";
+
+/*
+ * Desktop geometry, measured on the 1920-wide reference and kept in vw so the
+ * composition scales 1:1 (19.2px = 1vw). Everything absolutely placed is
+ * measured from the top of the <h2>:
+ *   giant type   193px (10.05vw), one line = 164px (.85em)
+ *   line starts  545 · 165 · 787 · 798 px
+ *   section      246px above the type, 385px below the promises
+ */
+
+type Line = {
+  text: string;
+  className: string;
+  serif?: boolean;
+};
+
+/* The pl-* values are the reference's ink edges minus each glyph's side bearing. */
+const lines: Line[] = [
+  { text: "Honest", className: "pl-[6vw] md:pl-[27.6vw]" },
+  { text: "Formulas.", className: "md:pl-[7.8vw]" },
+  { text: "Real", className: "pl-[19vw] md:mt-[0.015em] md:pl-[41.3vw]", serif: true },
+  { text: "Results.", className: "pl-[19vw] md:mt-[0.015em] md:pl-[40.8vw]" },
+];
+
+/** Two flasks: the formula, out in the open. */
+function FlasksIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 26 24" fill="none" stroke="currentColor" aria-hidden {...props}>
+      <path d="M12.6 1.5h5.2M13.6 1.5v7.6L7.4 19.4a2 2 0 0 0 1.7 3.1h12.4a2 2 0 0 0 1.7-3.1L16.9 9.1V1.5" />
+      <path d="M10 16.4h10.8" />
+      <path d="M4 4.6h4.4M4.9 4.6V10A6.6 6.6 0 0 0 5 22.3M7.5 4.6V10c.8.3 1.5.7 2.1 1.3" />
+      <path d="M1 15.6h4.6" />
+    </svg>
+  );
+}
+
+/** Droplet that closes with a tick: verified. */
+function DropCheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 26 24" fill="none" stroke="currentColor" aria-hidden {...props}>
+      <path d="M16.4 6.1C15.1 4.1 13.6 2.4 12.4 1.3 8.6 4.7 4.4 10 4.4 14.5a8 8 0 0 0 16 .4c.1-1.1-.1-2.2-.4-3.3" />
+      <path d="m8.6 12.2 3.8 3.8 8.6-8.8" />
+    </svg>
+  );
+}
+
+const pointIcons = { drops: FlasksIcon, check: DropCheckIcon } as const;
+
+/** id of the SVG filter that turns the smear photo's white backdrop transparent */
+const KNOCKOUT_ID = "ethos-smear-knockout";
+
+/**
+ * "HONEST FORMULAS. REAL RESULTS." — giant staggered type on mist grey with
+ * two cosmetic smears that travel up faster than the page (the beige one
+ * passes in front of the last line) and the two brand promises on the right.
+ */
+export default function Ethos() {
+  const root = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const points = useRef<HTMLUListElement>(null);
+
+  useGSAP(
+    () => {
+      const el = root.current;
+      const h2 = heading.current;
+      const list = points.current;
+      if (!el || !h2 || !list) return;
+
+      // the heading starts hidden (.split-hide) to avoid a flash before GSAP
+      gsap.set(h2, { autoAlpha: 1 });
+      if (prefersReducedMotion()) return;
+
+      const all = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = el): T[] =>
+        Array.from(scope.querySelectorAll<T>(sel));
+
+      // 1 — each line rises into place as soon as it scrolls in
+      all("[data-line]").forEach((line) => {
+        gsap.from(line, {
+          yPercent: 125,
+          duration: 1.1,
+          ease: "revive",
+          scrollTrigger: { trigger: line.parentElement, start: "top 99%" },
+        });
+      });
+
+      // 2 — tag + "Our philosophy" fade up with their line
+      all("[data-ethos-fade]").forEach((item) => {
+        gsap.from(item, {
+          autoAlpha: 0,
+          y: 24,
+          duration: 1,
+          delay: 0.1,
+          ease: "revive",
+          scrollTrigger: { trigger: item, start: "top 98%" },
+        });
+      });
+
+      // 3 — smears: a constant extra 43% of the scroll speed. At rest (y = 0)
+      //     when the section has been scrolled by 12.7vw, the reference frame
+      //     the positions below were measured on.
+      const desktop = () => window.innerWidth >= 768;
+      const rate = () => (desktop() ? 0.43 : 0.16);
+      const rest = () => window.innerWidth * (desktop() ? 0.127 : 0);
+      gsap.fromTo(
+        all("[data-drift]"),
+        { y: () => rate() * (window.innerHeight + rest()) },
+        {
+          y: () => -rate() * (el.offsetHeight - rest()),
+          ease: "none",
+          scrollTrigger: {
+            trigger: el,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+
+      // 4 — promise rows rise in turn; their thin icons draw themselves
+      all("[data-point]", list).forEach((row) => {
+        const scrollTrigger = { trigger: row, start: "top 97%" };
+        gsap.from(row, { y: 30, autoAlpha: 0, duration: 1, ease: "revive", scrollTrigger });
+        gsap.fromTo(
+          all<SVGElement>("[data-point-icon] > *", row),
+          { drawSVG: "0%" },
+          {
+            drawSVG: "100%",
+            duration: 1.4,
+            delay: 0.15,
+            stagger: 0.1,
+            ease: "reviveInOut",
+            scrollTrigger: { ...scrollTrigger },
+          },
+        );
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section
+      ref={root}
+      id="philosophy"
+      aria-labelledby="ethos-heading"
+      className="relative overflow-hidden bg-mist pb-[clamp(6rem,20.05vw,32rem)] pt-[clamp(5.5rem,12.84vw,20rem)] text-ink"
+    >
+      {/* Luminance knockout: white → transparent, colour → opaque (alpha is
+          scaled by the source alpha so empty pixels stay empty), then a little
+          contrast for the glossy look. The smears are shot on pure white; this
+          lets the beige one sit IN FRONT of the type and hide it, which
+          mix-blend-multiply cannot do. Kept out of layout, not display:none
+          (Firefox drops filters defined inside display:none SVGs). */}
+      <svg aria-hidden focusable="false" className="pointer-events-none absolute size-0 overflow-hidden">
+        <defs>
+          <filter id={KNOCKOUT_ID} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -3.6 -3.6 -3.6 10.5 0"
+            />
+          </filter>
+        </defs>
+      </svg>
+
+      {/* ---------------------------------------------------------------- */}
+      {/* Stage: heading + its satellites (origin = top of the <h2> on md)  */}
+      {/* ---------------------------------------------------------------- */}
+      <div className="relative">
+        {/* ETHOS tag — centred on line 1 (desktop) */}
+        <div
+          data-ethos-fade
+          className="relative z-[3] mb-6 flex px-page md:absolute md:left-[13.7vw] md:top-[5.5vw] md:mb-0 md:px-0"
+        >
+          <Tag className="h-[clamp(1.35rem,1.61vw,2.5rem)]! w-[clamp(5.5rem,9.06vw,14rem)] px-0! text-[clamp(0.6875rem,0.7vw,1.05rem)]! text-ink-soft">
+            Ethos
+          </Tag>
+        </div>
+
+        {/* Coral smear — behind the type */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-[1%] top-[2%] w-[34vw] md:left-[21.9vw] md:right-auto md:top-[21.8vw] md:w-[19.27vw] xl:left-[19.14vw]"
+        >
+          <div data-drift className="will-change-transform">
+            <div className="relative aspect-[2/3] -rotate-[6deg]">
+              <Image
+                src="/images/ethos/smear-coral.webp"
+                alt=""
+                fill
+                sizes="(min-width: 768px) 20vw, 34vw"
+                className="object-contain"
+                style={{ filter: `url(#${KNOCKOUT_ID}) contrast(1.14) saturate(0.88) brightness(0.96)` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <h2
+          ref={heading}
+          id="ethos-heading"
+          className="split-hide display relative z-[1] px-page text-[clamp(2.6rem,15.4vw,7.4rem)] leading-[0.9] tracking-[0.008em] md:px-0 md:text-[10.05vw] md:leading-[0.85]"
+        >
+          {lines.map((line) => (
+            <span key={line.text} className={cn("block", line.className)}>
+              {/* Reveal mask. A clip-path with negative insets leaves room for
+                  the italic overhang and the round letters, and unlike padding
+                  it cannot change the line pitch. */}
+              <span className="block [clip-path:inset(-0.1em_-0.3em_-0.14em)]">
+                <span
+                  data-line
+                  className={cn(
+                    "block will-change-transform",
+                    line.serif && "serif-i text-[1.04em] uppercase! leading-[0.865] md:leading-[0.817]",
+                  )}
+                >
+                  {line.text}
+                </span>
+              </span>
+            </span>
+          ))}
+        </h2>
+
+        {/* Beige smear — larger, crosses IN FRONT of "RESULTS." on desktop,
+            tucked behind the type on mobile */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-[-6%] top-[46%] z-0 w-[38vw] md:left-[29.43vw] md:top-[38.1vw] md:z-[2] md:w-[24.17vw]"
+        >
+          <div data-drift className="will-change-transform">
+            <div className="relative aspect-[2/3]">
+              <Image
+                src="/images/ethos/smear-beige.webp"
+                alt=""
+                fill
+                sizes="(min-width: 768px) 25vw, 38vw"
+                className="object-contain"
+                style={{ filter: `url(#${KNOCKOUT_ID}) contrast(1.1) saturate(0.9)` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* "Our philosophy" — centred on line 3 (desktop) */}
+        <div
+          data-ethos-fade
+          className="relative z-[3] mt-10 flex px-page md:absolute md:left-(--page-x) md:top-[20.5vw] md:mt-0 md:px-0 lg:left-[8.6vw]"
+        >
+          <CircleLink href="#philosophy-more" labelClassName="w-min">
+            Our philosophy
+          </CircleLink>
+        </div>
+      </div>
+
+      {/* ---------------------------------------------------------------- */}
+      {/* Promises                                                          */}
+      {/* ---------------------------------------------------------------- */}
+      <ul
+        ref={points}
+        id="philosophy-more"
+        className="relative z-[3] mt-16 grid scroll-mt-28 gap-10 px-page sm:gap-12 md:ml-[53vw] md:mt-[4.09vw] md:gap-[2.58vw] md:pl-0 lg:ml-[58.55vw]"
+      >
+        {ethosPoints.map((point) => {
+          const Icon = pointIcons[point.icon];
+          return (
+            <li
+              key={point.heading}
+              data-point
+              className="grid gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:gap-8 md:grid-cols-[15vw_minmax(0,1fr)] md:gap-0 lg:grid-cols-[18.9vw_minmax(0,1fr)]"
+            >
+              <p className="flex items-start gap-[clamp(0.5rem,0.73vw,1.1rem)] font-serif text-[clamp(1rem,1.05vw,1.6rem)] leading-[1.06] text-ink">
+                <Icon
+                  data-point-icon
+                  strokeWidth={1.1}
+                  className="mt-[0.1em] h-[1.2em] w-[1.3em] shrink-0"
+                />
+                <span className="max-w-[7em]">{point.label}</span>
+              </p>
+              <div className="text-[clamp(0.8125rem,0.875vw,1.35rem)] leading-[1.15]">
+                <h3 className="text-ink">{point.heading}</h3>
+                <p className="max-w-[24rem] text-ink-soft md:max-w-none">{point.body}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
