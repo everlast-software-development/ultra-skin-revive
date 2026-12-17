@@ -7,17 +7,18 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
 
 /**
- * Same as in Values: takes the line masks' padding and collapsing margins out of
- * the layout, so the overlap of the two lines is identical with and without the
- * split (reduced motion, no JS).
+ * As in Values: takes the line masks' padding and collapsing margins out of the
+ * layout, so the overlap of the two lines is identical with and without the
+ * split (reduced motion, no JS). Cut a little lower here, for the foot of the
+ * "p" in "complete" and "place".
  */
 const EXACT_LEADING =
-  "[&_.split-line-mask]:m-0! [&_.split-line-mask]:p-0! [&_.split-line-mask]:overflow-visible! [&_.split-line-mask]:[clip-path:inset(-0.16em_-0.18em_-0.08em)]";
+  "[&_.split-line-mask]:m-0! [&_.split-line-mask]:p-0! [&_.split-line-mask]:overflow-visible! [&_.split-line-mask]:[clip-path:inset(-0.16em_-0.18em_-0.14em)]";
 
 /**
- * "EXPLORE / the revival edit" — the centred stacked heading that introduces
- * the collections. Wide grotesk caps with an italic serif line tucked up
- * against their baseline, a hairline rule above and a small bobbing corner
+ * "OUR LINES / complete solutions in one place" — the centred stacked heading
+ * that introduces the four lines. Wide grotesk caps with an italic serif line
+ * tucked up against their baseline, a hairline rule above and a small bobbing corner
  * arrow at the far right that skips down to the shop.
  *
  * Sizes are measured from the reference (caps 3.8vw, serif 5.45vw at desktop) and
@@ -73,7 +74,7 @@ export default function ExploreIntro() {
         <div
           className={cn(
             "relative pb-[clamp(4rem,5.75vw,9rem)] pt-[clamp(4.5rem,6.8vw,10rem)]",
-            "[--e:clamp(1.75rem,9.4vw,3rem)] [--s:calc(var(--e)*1.434)]",
+            "[--e:clamp(1.6rem,8.6vw,3rem)] [--s:calc(var(--e)*1.434)]",
             "md:[--e:max(2.75rem,3.8vw)]",
             EXACT_LEADING,
           )}
@@ -87,17 +88,30 @@ export default function ExploreIntro() {
 
           <div className="relative">
             <h2 id="explore-title" className="text-center text-ink">
-              <span className="sr-only">Explore the revival edit</span>
+              <span className="sr-only">Our lines: complete solutions in one place</span>
               <span aria-hidden className="block">
                 <span className="display block text-(length:--e) tracking-[0.025em]">
                   <SplitReveal as="span" by="chars" stagger={0.035} className="block">
-                    Explore
+                    Our lines
                   </SplitReveal>
                 </span>
-                {/* tucked up until its ascenders almost touch the caps */}
-                <span className="serif-i relative block -mt-[0.11em] text-(length:--s) leading-none tracking-[0.006em]">
-                  <SplitReveal as="span" by="words" delay={0.12} stagger={0.07} className="block">
-                    the revival edit
+                {/* tucked up until its ascenders almost touch the caps; the two-line version
+                    needs air between its lines, and gives it back above the first one */}
+                <span
+                  className={cn(
+                    "serif-i relative block text-(length:--s) tracking-[0.006em]",
+                    "-mt-[0.14em] leading-[1.1] lg:-mt-[0.11em] lg:leading-none",
+                  )}
+                >
+                  {/* one line on desktop; the cap makes it two short ones below that */}
+                  <SplitReveal
+                    as="span"
+                    by="words"
+                    delay={0.12}
+                    stagger={0.07}
+                    className="mx-auto block max-lg:max-w-[7.6em]"
+                  >
+                    complete solutions in one place
                   </SplitReveal>
                 </span>
               </span>
@@ -105,8 +119,8 @@ export default function ExploreIntro() {
 
             {/* corner cue — on the serif baseline, flush with the page edge (below the line on phones) */}
             <a
-              href="#shop"
-              aria-label="Skip to the collections"
+              href="#lines"
+              aria-label="Skip to the lines"
               className={cn(
                 "group/cue absolute -bottom-11 right-[-0.6rem] grid size-11 place-items-center rounded-full md:bottom-[calc(0.34*var(--s)_-_1.375rem)]",
                 "text-ink",

@@ -151,3 +151,162 @@
     visibility: visible;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Loading screen — src/components/layout/Loader.tsx                  */
+/* ------------------------------------------------------------------ */
+/* The inline script in layout.tsx adds html.loading on the first page of a
+   browser session (JS only) before the first paint, so the screen is there
+   from the first frame and never shows without JS. The intro is pure CSS and
+   starts with that paint, long before hydration; the reveal through the blob
+   is GSAP (Loader.tsx). Base styles are the intro's end state: the keyframes
+   only say where things come from, so GSAP can take over at any moment. */
+
+/* the scroll lock below hides the scrollbar: keep its room so nothing shifts */
+html {
+  scrollbar-gutter: stable;
+}
+
+html.loading {
+  overflow: hidden;
+  /* the gutter shows the canvas, which takes the root's background */
+  background: var(--color-cream);
+}
+
+.loader {
+  --blob-w: clamp(10.5rem, 30vmin, 21rem);
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  contain: strict;
+  will-change: transform;
+  color: var(--color-ink);
+  user-select: none;
+}
+
+html.loading .loader,
+html.loader-out .loader {
+  display: block;
+}
+
+/* the page is live as soon as the reveal starts */
+html.loader-out .loader {
+  pointer-events: none;
+}
+
+/* fallback when no script takes over */
+html.loader-fade .loader {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+/* the arc reaches above the blob: centre the whole composition */
+.loader-stage {
+  margin-top: calc(var(--blob-w) * 0.18);
+}
+
+/* --grow is set by the reveal: the outline opens with the hole */
+.loader-outline {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * var(--grow, 1));
+  height: calc(100% * var(--grow, 1));
+  translate: -50% -50%;
+  overflow: visible;
+}
+
+/* the Values arc, in the same place relative to the blob (blob width = 62u) */
+.loader-arc {
+  position: absolute;
+  left: calc(50% + var(--blob-w) * 0.0565);
+  top: calc(50% - var(--blob-w) * 0.6323);
+  width: calc(var(--blob-w) * 0.2773);
+  height: calc(var(--blob-w) * 0.2856);
+  overflow: visible;
+}
+
+.loader-outline path,
+.loader-arc path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 1;
+}
+
+.loader-trace {
+  animation: loader-draw 0.78s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+.loader-arc path:first-child {
+  animation: loader-draw 0.44s cubic-bezier(0.45, 0, 0.55, 1) 0.26s backwards;
+}
+
+.loader-arc path:last-child {
+  animation: loader-draw 0.1s linear 0.7s backwards;
+}
+
+/* only seen when the page keeps the screen waiting: a bead running round the blob */
+.loader-orbit {
+  stroke-width: 2.5;
+  stroke-dasharray: 0.07 0.93;
+  animation:
+    loader-orbit 1.5s linear 1.1s infinite,
+    loader-in 0.4s ease 1.1s backwards;
+}
+
+.loader-mark {
+  position: absolute;
+  left: 53%;
+  top: 52%;
+  width: 62%;
+  translate: -50% -50%;
+  overflow: clip;
+}
+
+.loader-rise {
+  transform-origin: 0% 100%;
+  animation: loader-rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes loader-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes loader-orbit {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes loader-rise {
+  from {
+    transform: translateY(125%) rotate(2.5deg);
+  }
+}
+
+/* reduced motion: the finished composition, then a short fade (Loader.tsx) */
+@media (prefers-reduced-motion: reduce) {
+  .loader * {
+    animation: none !important;
+  }
+  .loader-orbit {
+    display: none;
+  }
+}

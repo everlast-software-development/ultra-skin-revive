@@ -18,10 +18,10 @@ type Slide = {
 
 const SLIDES: readonly Slide[] = [
   {
-    src: "/images/hero/hero-serum.webp",
-    alt: "A golden drop of serum falling from a glass pipette onto freckled skin",
-    position: "42% 50%",
-    label: "Golden serum",
+    src: "/images/hero/hero-freckles.webp",
+    alt: "Close-up of a closed eye and soft, freckled skin",
+    position: "55% 50%",
+    label: "Freckled skin",
   },
   {
     src: "/images/hero/hero-cream.webp",
@@ -310,9 +310,14 @@ export default function Hero() {
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[1] bg-linear-to-b from-black/30 via-black/10 to-black/25"
       />
+      {/* soft shade behind the copy; phones stack it deeper over brighter skin, so more of it there */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(60%_46%_at_50%_36%,rgb(0_0_0/0.3),transparent)]"
+        className={cn(
+          "pointer-events-none absolute inset-0 z-[1]",
+          "bg-[radial-gradient(110%_38%_at_50%_38%,rgb(0_0_0/0.46),transparent)]",
+          "md:bg-[radial-gradient(62%_46%_at_50%_37%,rgb(0_0_0/0.4),transparent)]",
+        )}
       />
 
       {/* ---------------------------------------------------------- content */}
@@ -332,8 +337,9 @@ export default function Hero() {
             stagger={0.12}
             duration={1.5}
             className={cn(
-              "font-sans font-semibold leading-[0.845] tracking-[-0.015em]",
-              "text-[min(11.6vw,4.25rem)] md:text-[min(max(4.25rem,5.73vw),17svh,9rem)]",
+              "font-sans font-semibold leading-[0.87] tracking-[-0.015em]",
+              // phones: three lines, the first one fills the width; from md up: two lines
+              "text-[min(10.4vw,4.25rem)] md:text-[min(7.9vw,max(4.25rem,5.73vw),17svh,9rem)]",
               // the masks' negative margins collapse between lines; keep the true line pitch
               "[&_.split-line-mask:not(:last-child)]:mb-[-0.38em]!",
               // taller lines (cancelled by the margin) start fully below the mask, so no
@@ -341,29 +347,30 @@ export default function Hero() {
               "[&_.split-line]:mb-[-0.3em] [&_.split-line]:pb-[0.3em]",
             )}
           >
-            <span className="serif-i leading-[0.7]">Revive</span> your skin, <br />
-            renew your <span className="serif-i leading-[0.7]">ritual</span>
+            <span className="serif-i leading-[0.7]">Natural</span> confidence, <br />
+            <span className="whitespace-nowrap">science-driven</span>{" "}
+            <span className="serif-i whitespace-nowrap leading-[0.7]">beauty care</span>
           </SplitReveal>
 
           <p
             data-hero-sub
             data-reveal="fade"
             className={cn(
-              "mt-[clamp(1rem,1.35vw,2rem)] max-w-[clamp(19.5rem,19.8vw,25rem)] text-balance",
-              "text-[clamp(0.875rem,0.86vw,1.2rem)] leading-[1.15]",
-              "[text-shadow:0_1px_14px_rgb(0_0_0/0.25)]",
+              "mt-[clamp(1rem,1.35vw,2rem)] max-w-[31em] text-balance",
+              "text-[clamp(0.875rem,0.86vw,1.2rem)] leading-[1.25] md:leading-[1.15]",
+              "[text-shadow:0_0_12px_rgb(0_0_0/0.4)]",
             )}
           >
-            Clinically minded formulas, fully disclosed. Kind to your skin and gentle on the
-            planet.
+            Carefully selected treatments and professional expertise to enhance your natural beauty
+            and restore your skin’s healthy glow.
           </p>
         </div>
 
         <div className="mt-auto w-full pb-[max(1.25rem,5.9svh)] pt-8">
           <div className="relative flex flex-col items-center gap-3">
             <div data-hero-cta data-reveal="fade" className="w-full sm:w-[max(20rem,48vw)] sm:max-w-[72rem]">
-              <PillButton href="#shop" size="lg" className="w-full">
-                Explore all products
+              <PillButton href="/#lines" size="lg" className="w-full">
+                Explore treatments
               </PillButton>
             </div>
 

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { FlaskConical, HandHeart, Leaf, Search, type LucideIcon } from "lucide-react";
+import { BadgeCheck, FlaskConical, ShieldCheck, Tag, type LucideIcon } from "lucide-react";
 import DrawLine from "@/components/anim/DrawLine";
 import SplitReveal from "@/components/anim/SplitReveal";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -10,30 +10,37 @@ import { values, type ValueIcon } from "@/lib/data";
 import { cn } from "@/lib/cn";
 
 const icons: Record<ValueIcon, LucideIcon> = {
-  search: Search,
-  leaf: Leaf,
-  heart: HandHeart,
+  badge: BadgeCheck,
+  shield: ShieldCheck,
+  price: Tag,
   flask: FlaskConical,
 };
 
 /**
- * The oval composition is laid out in "u" units (1u = 1vw on desktop) measured
- * from the centre of the oval, so the oval, the portrait inside it, the arc and
+ * The blob composition is laid out in "u" units (1u = 1vw on desktop) measured
+ * from the centre of the blob, so the blob, the portrait inside it, the arc and
  * the botanicals scale as one piece on every breakpoint. `--u` is set on the
  * section.
  */
 const u = (n: number) => `calc(var(--u) * ${n})`;
 const fromCentre = (n: number) => `calc(50% + var(--u) * ${n})`;
 
-/** The reference shape is a true ellipse: 37.53 × 75.65u, tilted clockwise. */
-const OVAL = { width: 37.53, height: 75.65, tilt: 51.12 };
-/** Bounding box of the tilted oval. */
+/**
+ * The portrait sits in a soft rounded triangle ("blob"): apex up and slightly
+ * right, a long straight right flank and a rounded left corner. The path is
+ * drawn on a 512 grid and scaled to the box through objectBoundingBox units.
+ */
+const BLOB = { width: 62, height: 56 };
+const BLOB_PATH =
+  "M295 3C375 -8 425 60 455 160L500 315C530 410 490 500 400 485L120 420C20 395 -20 300 15 225C40 170 100 115 175 55C215 22 255 5 295 3Z";
+const BLOB_ID = "values-blob";
+/** Bounding box of the composition (blob, arc and botanicals). */
 const STAGE = { width: 63.42, height: 55.74 };
 
-/** Portrait frame (2:3), placed so the face sits where it does in the reference. */
-const PORTRAIT = { left: -21.49, top: -30, width: 41.33, height: 62 };
+/** Portrait frame (2:3), wider than the blob with headroom for the parallax, raised so her face sits at the blob's centre. */
+const PORTRAIT = { left: -33, top: -40, width: 66, height: 99 };
 
-/** Hairline arc (top-right) sweeping over and down onto the oval, ending in a tiny arrowhead. */
+/** Hairline arc (top-right) sweeping over and down onto the blob, ending in a tiny arrowhead. */
 const ARC = "M0.5 13.6C192.3 -34.5 330 52.5 330 196.2C330 245.1 309 293.9 270 339.5";
 const ARC_HEAD = "M269.4 334.6L270 339.5L275 339.1";
 
@@ -57,7 +64,7 @@ const slots = [
   "lg:right-[calc(var(--pp)_+_var(--cw)_+_1.51vw)] lg:bottom-[-0.1vw]",
 ];
 
-/** Keeps hyphenated words ("barrier-repair") on one line in the narrow cards. */
+/** Keeps hyphenated words ("science-based") on one line in the narrow columns. */
 const unbroken = (text: string) =>
   text.split(/(\w+-\w+)/).map((part, i) =>
     i % 2 ? (
@@ -78,9 +85,9 @@ const EXACT_LEADING =
   "[&_.split-line-mask]:m-0! [&_.split-line-mask]:p-0! [&_.split-line-mask]:overflow-visible! [&_.split-line-mask]:[clip-path:inset(-0.16em_-0.18em_-0.08em)]";
 
 /**
- * Section 3 — "Clean, conscious, performance skincare."
+ * "Premium aesthetic & beauty solutions / made accessible"
  * A wide grotesk heading with an italic serif accent, a hairline arc that
- * points at a big tilted oval portrait with floating botanicals, and four value
+ * points at a big blob-shaped portrait with floating botanicals, and four value
  * cards scattered around it that all travel at their own speed while scrolling.
  */
 export default function Values() {
@@ -156,7 +163,7 @@ export default function Values() {
             });
           });
 
-          /* ---------------- "skincare." underline draws in after the word ---------------- */
+          /* ---------------- the underline draws in after "made accessible" ---------------- */
           const underline = one("[data-underline]");
           if (underline) {
             gsap.fromTo(
@@ -197,14 +204,14 @@ export default function Values() {
         <div className="relative z-30 px-page pt-[clamp(5rem,7.3vw,9rem)] lg:pt-[7.2vw]">
           <h2
             id="values-heading"
-            className="display text-[length:clamp(2rem,8.4vw,3.6rem)] text-ink lg:text-[length:3.8vw] lg:leading-[4.115vw] lg:tracking-[0.005em]"
+            className="display text-[length:clamp(1.6rem,8.2vw,3.6rem)] text-ink lg:text-[length:3.8vw] lg:leading-[4.115vw] lg:tracking-[0.005em]"
           >
             <SplitReveal as="span" className="block">
-              Clean, conscious,
+              Premium aesthetic{" "}
               <br />
-              <span className="tracking-[0.034em]">performance</span>
+              &amp; beauty solutions
             </SplitReveal>
-            <span className="sr-only normal-case"> skincare</span>
+            <span className="sr-only normal-case"> made accessible</span>
           </h2>
 
           <div
@@ -221,18 +228,18 @@ export default function Values() {
                 "lg:order-none lg:mt-[1.62vw] lg:max-w-[22vw] lg:text-[length:clamp(0.8125rem,0.885vw,1.25rem)] lg:leading-[max(1.13em,0.98rem)]",
               )}
             >
-              Honest products that truly work, kind to your skin and the planet — nothing left unsaid.
+              {unbroken("A modern aesthetic brand offering effective, science-based beauty solutions.")}
             </SplitReveal>
 
             <div
               aria-hidden
               className={cn(
-                "relative order-1 ml-[14%] w-fit text-[length:clamp(3rem,13vw,5rem)] sm:ml-[24%]",
+                "relative order-1 ml-[14%] w-fit whitespace-nowrap text-[length:clamp(2.25rem,12vw,5rem)] md:ml-[24%]",
                 "lg:order-none lg:ml-0 lg:mt-[0.16vw] lg:text-[length:5.45vw]",
               )}
             >
               <SplitReveal delay={0.3} className="serif-i leading-none tracking-[0.015em] text-ink">
-                skincare.
+                made accessible
               </SplitReveal>
               <span
                 data-underline
@@ -242,27 +249,32 @@ export default function Values() {
           </div>
         </div>
 
-        {/* ------------------------------ oval portrait ------------------------------ */}
+        {/* ------------------------------ blob portrait ------------------------------ */}
         <div
           data-oval-stage
           className={cn(
-            "group/oval relative mx-auto mt-12 md:mt-14",
+            // md: room for the arc to start below the underline of "made accessible"
+            "group/oval relative mx-auto mt-12 md:mt-28",
             "lg:absolute lg:left-1/2 lg:top-[26.47vw] lg:mt-0 lg:-translate-x-1/2",
           )}
           style={{ width: u(STAGE.width), height: u(STAGE.height) }}
         >
+          <svg aria-hidden width="0" height="0" className="absolute">
+            <clipPath id={BLOB_ID} clipPathUnits="objectBoundingBox" transform={`scale(${1 / 512})`}>
+              <path d={BLOB_PATH} />
+            </clipPath>
+          </svg>
           <div
-            className="absolute overflow-hidden rounded-[50%] bg-[#f4ecda]"
+            className="absolute overflow-hidden bg-[#f4ecda]"
             style={{
-              left: fromCentre(-OVAL.width / 2),
-              top: fromCentre(-OVAL.height / 2),
-              width: u(OVAL.width),
-              height: u(OVAL.height),
-              transform: `rotate(${OVAL.tilt}deg)`,
+              left: fromCentre(-BLOB.width / 2),
+              top: fromCentre(-BLOB.height / 2),
+              width: u(BLOB.width),
+              height: u(BLOB.height),
+              clipPath: `url(#${BLOB_ID})`,
             }}
           >
-            {/* counter-rotated so the face stays upright */}
-            <div className="absolute left-1/2 top-1/2 size-0" style={{ transform: `rotate(${-OVAL.tilt}deg)` }}>
+            <div className="absolute left-1/2 top-1/2 size-0">
               <div
                 data-portrait
                 className="absolute will-change-transform"
@@ -273,48 +285,15 @@ export default function Values() {
                   height: u(PORTRAIT.height),
                 }}
               >
-                {/* turned a touch so the face sits as upright as in the reference */}
                 <div
                   className="relative size-full origin-[50%_42%] transition-[scale] duration-[1600ms] ease-out-expo group-hover/oval:scale-[1.03]"
-                  style={{ transform: "rotate(-4deg)" }}
                 >
-                  {/* rounds off the shoulder where the photo ends, in the photo's own pixel space */}
-                  <svg
-                    aria-hidden
-                    viewBox="-220 1100 300 436"
-                    className="absolute left-[-21.48%] top-[71.61%] h-[28.39%] w-[29.3%]"
-                  >
-                    <defs>
-                      <linearGradient id="values-skin" gradientUnits="userSpaceOnUse" x1="0" y1="1170" x2="0" y2="1536">
-                        <stop offset="0" stopColor="#db9261" />
-                        <stop offset="0.1" stopColor="#eca26c" />
-                        <stop offset="0.28" stopColor="#f2a86e" />
-                        <stop offset="0.4" stopColor="#f7b47e" />
-                        <stop offset="0.52" stopColor="#f9bd8b" />
-                        <stop offset="0.7" stopColor="#f6b884" />
-                        <stop offset="1" stopColor="#f9be8e" />
-                      </linearGradient>
-                      <linearGradient id="values-skin-shade" gradientUnits="userSpaceOnUse" x1="-180" y1="0" x2="10" y2="0">
-                        <stop offset="0" stopColor="#b96f3f" stopOpacity="0.75" />
-                        <stop offset="0.45" stopColor="#cf8552" stopOpacity="0.3" />
-                        <stop offset="1" stopColor="#db9261" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    {["url(#values-skin)", "url(#values-skin-shade)"].map((fill) => (
-                      <path
-                        key={fill}
-                        fill={fill}
-                        d="M80 1144L40 1158L0 1170C-50 1184 -103 1206 -134 1262C-160 1312 -172 1400 -174 1536H80Z"
-                      />
-                    ))}
-                  </svg>
-
-                  <div className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent,#000_5%)]">
+                  <div className="absolute inset-0">
                     <Image
-                      src="/images/values/values-portrait.webp"
-                      alt="Smiling woman with freckles and glowing skin, cradling her face in her hands"
+                      src="/images/values/values-golden.webp"
+                      alt="Freckled woman with sunlit, glowing skin, resting her face in her hands by the sea"
                       fill
-                      sizes="(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 60vw"
+                      sizes="(min-width: 1024px) 68vw, (min-width: 768px) 82vw, 100vw"
                       className="object-cover"
                     />
                   </div>
@@ -326,14 +305,14 @@ export default function Values() {
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#fcf9ff] mix-blend-multiply" />
           </div>
 
-          {/* hairline arc, landing on the oval */}
+          {/* hairline arc, landing on the blob */}
           <DrawLine
             d={ARC}
             head={ARC_HEAD}
             viewBox="0 0 330 340"
             scrub={false}
             start="top 92%"
-            className="absolute left-[calc(50%_+_var(--u)*14.48)] top-[calc(50%_-_var(--u)*41.21)] z-10 hidden h-[calc(var(--u)*17.71)] w-[calc(var(--u)*17.19)] md:block"
+            className="absolute left-[calc(50%_+_var(--u)*3.5)] top-[calc(50%_-_var(--u)*39.2)] z-10 hidden h-[calc(var(--u)*17.71)] w-[calc(var(--u)*17.19)] md:block"
           />
 
           {/* leaf — hangs stem-up inside the right edge */}
@@ -357,7 +336,7 @@ export default function Values() {
             </div>
           </div>
 
-          {/* citrus peel — lower left, inside the oval */}
+          {/* citrus peel — lower left, inside the blob */}
           <div
             data-peel-frame
             aria-hidden

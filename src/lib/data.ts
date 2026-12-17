@@ -1,241 +1,277 @@
-// Static content for the Ultra Skin Revive landing page.
-// All copy is original to this brand.
+// All copy of the site. The words come from ultraskinrevive.com; the catalogue is in ./products.ts
+
+import { products, type LineSlug, type Product } from "@/lib/products";
+
+export { products };
+export type { LineSlug, Product };
+
+/* ------------------------------------------------------------------ */
+/*  Brand + contact details (single place to edit them)                */
+/* ------------------------------------------------------------------ */
 
 export const brand = {
   name: "Ultra Skin Revive",
-  tagline: "Clean, conscious, clinical skincare.",
-  subTagline: "Honest products that truly work.",
-  email: "hello@ultraskinrevive.com",
-  phone: "+1 (555) 014-2290",
-  instagram: "https://instagram.com/",
-  facebook: "https://facebook.com/",
+  tagline: "Science-driven aesthetic solutions for radiant skin.",
+  statement:
+    "Our formulas are made with natural, organic, and cruelty-free ingredients that are gentle, effective, and good for you and the environment.",
+  email: "info@ultraskinrevive.com",
+  location: "Abu Dhabi, Dubai",
+  /** as listed on ultraskinrevive.com/contact */
+  phones: [
+    { label: "212-371-8500", href: "tel:212-371-8500" },
+    { label: "212-371-8555", href: "tel:212-371-8555" },
+  ],
+  /** the live site shows these four icons without an address: fill in `href` to switch a link on */
+  socials: [
+    { label: "Facebook", href: null },
+    { label: "Instagram", href: null },
+    { label: "X (Twitter)", href: null },
+    { label: "YouTube", href: null },
+  ] as { label: "Facebook" | "Instagram" | "X (Twitter)" | "YouTube"; href: string | null }[],
+  mapEmbed:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d926870.4987443849!2d54.18254145397252!3d24.843763355405535!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f43496ad9c645%3A0xbde66e5084295162!2sDubai%20-%20United%20Arab%20Emirates!5e0!3m2!1sen!2seg!4v1730038272633!5m2!1sen!2seg",
+  mapLink: "https://www.google.com/maps/search/?api=1&query=Dubai%2C+United+Arab+Emirates",
 };
 
-export const navLinks = [
-  { label: "Shop", href: "#shop" },
-  { label: "Philosophy", href: "#philosophy" },
-  { label: "Offers", href: "#offers" },
-  { label: "Journal", href: "#journal" },
-] as const;
+/* ------------------------------------------------------------------ */
+/*  The four lines                                                     */
+/* ------------------------------------------------------------------ */
 
-export type Product = {
-  id: string;
+export type Line = {
+  slug: LineSlug;
+  /** official name, as in the menu of the live site */
   name: string;
-  price: number;
-  image: string;
-  /** second shot the card fades to on hover (product tilted beside its texture) */
-  imageAlt: string;
-  /** short descriptor shown on hover */
-  note: string;
-};
-
-export type Collection = {
-  id: string;
-  /** first line, wide grotesk */
+  /** heading, first line (wide grotesk) and second line (italic serif) */
   titleTop: string;
-  /** second line, italic serif */
   titleAccent: string;
-  tag: string;
-  /** tailwind bg-* token for the cards */
+  /** short caption under the product rail */
+  caption: string;
+  /** opening paragraph of the line's own page */
+  intro: string;
+  /** large portrait photo (desktop showcase, line page); `position` is its CSS object-position */
+  photo: { src: string; alt: string; position?: string };
+  /** portrait photo for the tilted cards on phones and the header menu */
+  card: { src: string; alt: string; position?: string };
+  /** accent used for the crescents of the mobile slider */
+  accent: string;
+  /** tailwind bg-* token behind the product photos */
   cardClass: string;
-  lifestyle: { src: string; alt: string };
-  products: Product[];
 };
 
-export const collections: Collection[] = [
+export const lines: Line[] = [
   {
-    id: "glow-ritual",
-    titleTop: "Glow",
-    titleAccent: "Ritual",
-    tag: "Glow Ritual",
-    cardClass: "bg-blush",
-    lifestyle: {
+    slug: "skin-care",
+    name: "Skin Care",
+    titleTop: "Skin",
+    titleAccent: "Care",
+    caption: "Advanced skincare for a visible improvement in skin quality.",
+    intro:
+      "Advanced skincare and cosmeceuticals for a visible improvement in skin quality. Dermatologically tested and suitable for all skin types.",
+    photo: {
       src: "/images/collections/glow-lifestyle.webp",
-      alt: "Woman with a swipe of white moisturiser across her cheekbone",
+      alt: "Woman with a swipe of white cream across her cheekbone",
     },
-    products: [
-      {
-        id: "glow-cleanser",
-        name: "Vitamin C Brightening Gel Cleanser",
-        price: 32,
-        image: "/images/products/glow-cleanser.webp",
-        imageAlt: "/images/products/glow-cleanser-alt.webp",
-        note: "Daily · All skin types",
-      },
-      {
-        id: "glow-mask",
-        name: "Overnight Glow Renewal Mask",
-        price: 46,
-        image: "/images/products/glow-mask.webp",
-        imageAlt: "/images/products/glow-mask-alt.webp",
-        note: "Night · Dull skin",
-      },
-      {
-        id: "glow-toner",
-        name: "5% AHA Resurfacing Toner",
-        price: 34,
-        image: "/images/products/glow-toner.webp",
-        imageAlt: "/images/products/glow-toner-alt.webp",
-        note: "PM · Texture",
-      },
-      {
-        id: "glow-serum",
-        name: "15% Vitamin C Radiance Serum",
-        price: 58,
-        image: "/images/products/glow-serum.webp",
-        imageAlt: "/images/products/glow-serum-alt.webp",
-        note: "AM · Dark spots",
-      },
-    ],
+    card: {
+      src: "/images/collections/glow-lifestyle.webp",
+      alt: "Woman with a swipe of white cream across her cheekbone",
+    },
+    accent: "#aebb97",
+    cardClass: "bg-[#d9c7b3]",
   },
   {
-    id: "botanic-blends",
-    titleTop: "Botanic",
-    titleAccent: "Blends",
-    tag: "Botanic Blends",
-    cardClass: "bg-taupe",
-    lifestyle: {
+    slug: "makeup",
+    name: "Makeup",
+    titleTop: "Professional",
+    titleAccent: "Makeup",
+    caption: "Professional quality pigments with comfortable all-day wear.",
+    intro:
+      "Professional quality pigments in long-lasting formulas, made for comfortable all-day wear on all skin types.",
+    photo: {
       src: "/images/collections/botanic-lifestyle.webp",
-      alt: "Close-up of freckled, luminous skin",
+      alt: "Close-up of a woman with freckled, luminous skin and softly tinted lips",
     },
-    products: [
-      {
-        id: "botanic-oil",
-        name: "Golden Radiance Facial Oil",
-        price: 52,
-        image: "/images/products/botanic-oil.webp",
-        imageAlt: "/images/products/botanic-oil-alt.webp",
-        note: "Night · Dry skin",
-      },
-      {
-        id: "botanic-mask",
-        name: "Calming Herb Rescue Mask",
-        price: 44,
-        image: "/images/products/botanic-mask.webp",
-        imageAlt: "/images/products/botanic-mask-alt.webp",
-        note: "Weekly · Redness",
-      },
-      {
-        id: "botanic-gel",
-        name: "Saffron Dew Moisture Gel",
-        price: 48,
-        image: "/images/products/botanic-gel.webp",
-        imageAlt: "/images/products/botanic-gel-alt.webp",
-        note: "Daily · Combination",
-      },
-      {
-        id: "botanic-rosehip",
-        name: "Rosehip & Bakuchiol Perfecting Oil",
-        price: 56,
-        image: "/images/products/botanic-rosehip.webp",
-        imageAlt: "/images/products/botanic-rosehip-alt.webp",
-        note: "PM · Fine lines",
-      },
-    ],
+    card: {
+      src: "/images/collections/makeup-line.webp",
+      alt: "Red UltraLipstick beside its cap, over a bold swatch of the same red",
+    },
+    accent: "#dd6a5c",
+    cardClass: "bg-[#e4cfb8]",
+  },
+  {
+    slug: "aesthetic-injectables",
+    name: "Aesthetic Injectables",
+    titleTop: "Aesthetic",
+    titleAccent: "Injectables",
+    caption: "Boosters, fillers and lifting threads for visible rejuvenation.",
+    intro:
+      "Professional-grade boosters, fillers and lifting threads for visible rejuvenation with natural results. Administered by qualified practitioners.",
+    photo: {
+      src: "/images/collections/injectables-studio.webp",
+      alt: "Vials, ampoules, a syringe and a dropper bottle arranged on travertine plinths against draped linen",
+      // wide studio shot: keep the vial, dropper and syringe on the left in the tall frames
+      position: "15% 50%",
+    },
+    card: {
+      src: "/images/collections/injectables-studio.webp",
+      alt: "Vials, ampoules, a syringe and a dropper bottle arranged on travertine plinths against draped linen",
+      // wide studio shot: keep the vial, dropper and syringe on the left in the tall frames
+      position: "15% 50%",
+    },
+    accent: "#d9b878",
+    cardClass: "bg-[#dcc9b2]",
+  },
+  {
+    slug: "devices",
+    name: "Devices",
+    titleTop: "Professional",
+    titleAccent: "Devices",
+    caption: "Precision tools for controlled, consistent, comfortable treatments.",
+    intro:
+      "Precision tools for controlled, consistent and comfortable treatments. Designed for trained aesthetic practitioners in clinical settings.",
+    photo: {
+      src: "/images/collections/devices-studio.webp",
+      alt: "Handheld aesthetic devices and an accessory kit arranged on marble plinths against draped linen",
+      // wide studio shot: keep the two handheld devices in the middle in the tall frames
+      position: "45% 50%",
+    },
+    card: {
+      src: "/images/collections/devices-studio.webp",
+      alt: "Handheld aesthetic devices and an accessory kit arranged on marble plinths against draped linen",
+      // wide studio shot: keep the two handheld devices in the middle in the tall frames
+      position: "45% 50%",
+    },
+    accent: "#b3aca4",
+    cardClass: "bg-[#dcc9b2]",
   },
 ];
 
-export type ValueIcon = "search" | "leaf" | "heart" | "flask";
+export const getLine = (slug: string) => lines.find((l) => l.slug === slug);
+export const lineHref = (slug: LineSlug) => `/lines/${slug}`;
+
+export const getProduct = (id: string) => products.find((p) => p.id === id);
+export const productsOf = (slug: LineSlug) => products.filter((p) => p.line === slug);
+export const productHref = (id: string) => `/products/${id}`;
+
+/** "Our picks" slider on phones: two from every line */
+export const picks: Product[] = [
+  "dna-repair-serum",
+  "ultralipstick-red",
+  "reglow-booster",
+  "dermashot-pro",
+  "nightrepair-cream",
+  "superfine-bb-cushion",
+  "purederma-booster",
+  "mesopulse-injector",
+].map((id) => getProduct(id)!);
+
+/* ------------------------------------------------------------------ */
+/*  Navigation                                                         */
+/* ------------------------------------------------------------------ */
+
+export type NavLink = { label: string; href: string; children?: { label: string; href: string }[] };
+
+export const navLinks: NavLink[] = [
+  { label: "About", href: "/about" },
+  {
+    label: "Lines",
+    href: "/#lines",
+    children: lines.map((l) => ({ label: l.name, href: lineHref(l.slug) })),
+  },
+  { label: "Reviews", href: "/#reviews" },
+  { label: "Contact", href: "/contact" },
+];
+
+/* ------------------------------------------------------------------ */
+/*  Why Ultra Skin Revive                                              */
+/* ------------------------------------------------------------------ */
+
+export type ValueIcon = "badge" | "shield" | "price" | "flask";
 
 export const values: { title: string; body: string; icon: ValueIcon }[] = [
   {
-    title: "Full Formula Disclosure",
-    body: "Every ingredient and every percentage, printed in plain sight. No proprietary blends, no guesswork about what touches your skin.",
-    icon: "search",
+    title: "Professional Grade",
+    body: "Professional-grade products and treatments, each one selected to provide real value and visible results.",
+    icon: "badge",
   },
   {
-    title: "Clean, Verified",
-    body: "Only independently verified ingredients — and a strict no-list of over 1,800 questionable ones. What you put on your skin matters.",
-    icon: "leaf",
+    title: "Safe & Natural",
+    body: "A focus on safety and natural results. We enhance beauty without excess.",
+    icon: "shield",
   },
   {
-    title: "Conscious & Kind",
-    body: "Certified vegan and never tested on animals. Housed in recyclable glass and responsibly sourced packaging.",
-    icon: "heart",
+    title: "Accessible Pricing",
+    body: "High quality at smart, affordable prices, without unnecessary cost or complexity.",
+    icon: "price",
   },
   {
-    title: "Potent & Multi-Tasking",
-    body: "Formulas dense with actives, antioxidants and barrier-repair agents, backed by dermal science and built for visible results.",
+    title: "Science-Based",
+    body: "A modern, science-based beauty approach, with solutions tailored to real aesthetic needs.",
     icon: "flask",
   },
 ];
 
-export const ethosPoints = [
-  {
-    label: "100% Disclosed Formulas",
-    icon: "drops" as const,
-    heading: "Highest Standards.",
-    body: "We formulate to the strictest standards of efficacy and safety — proven, verified ingredients in skin-compatible bases, free from over 1,800 questionable ingredients.",
-  },
-  {
-    label: "Only Verified Ingredients",
-    icon: "check" as const,
-    heading: "Real Results.",
-    body: "Skincare rich in antioxidants and skin-restoring agents at balanced pH levels. No miracle promises — just results you can see and feel.",
-  },
-];
+/* ------------------------------------------------------------------ */
+/*  About                                                              */
+/* ------------------------------------------------------------------ */
 
-export type JournalPost = {
-  id: string;
-  title: string;
-  excerpt?: string;
-  date: string;
-  image: string;
-  alt: string;
+export const about = {
+  /** paragraphs of the About text on the live site, word for word */
+  paragraphs: [
+    "At Ultra Skin Revive, we provide effective, safe, and accessible aesthetic solutions tailored to everyday needs. We believe in reliable, professional beauty care with visible results at smart, affordable prices.",
+    "Advanced, safe beauty care designed for real needs—without unnecessary cost or complexity. Professional aesthetic solutions focused on quality, results, and accessibility.",
+  ],
 };
 
-export const featuredPost: JournalPost = {
-  id: "rituals-around-the-world",
-  title: "Beauty Rituals From Around the World: Ingredients Worth Borrowing",
-  excerpt:
-    "From Korean layering to Moroccan argan traditions, we explore the time-tested rituals that inspired our formulas — and the science that explains why they work.",
-  date: "8 Feb 2026",
-  image: "/images/journal/journal-featured.webp",
-  alt: "Makeup brush and foundation swatches on a cream background",
+export const promise = {
+  title: "Our Promise",
+  body: "We are committed to delivering trusted aesthetic solutions that enhance beauty without excess. Every service and product is selected to provide real value, visible results, and confident experiences.",
 };
 
-export const journalPosts: JournalPost[] = [
+/* ------------------------------------------------------------------ */
+/*  Reviews — the three published on the live site, word for word      */
+/* ------------------------------------------------------------------ */
+
+export type Review = {
+  name: string;
+  quote: string;
+  /** the key phrase, set in the italic serif: copied word for word from `quote` */
+  highlight: string;
+  /** short caption under the name, built only from words of `quote` */
+  topic: string;
+};
+
+export const reviews: Review[] = [
   {
-    id: "routine-and-wellbeing",
-    title: "How Your Skincare Routine Shapes Your Well-Being",
-    date: "20 Dec 2025",
-    image: "/images/journal/journal-drop.webp",
-    alt: "A drop of skin tint above a pump bottle",
+    name: "Mariam Ahmed",
+    quote:
+      "I’ve been using UltraSkinRevive products for a few weeks now, and I can already see a major difference in the texture and tone of my skin. The products are gentle yet effective, and my skin feels smoother and more hydrated than ever before. Highly recommend it!",
+    highlight: "a major difference in the texture and tone of my skin",
+    topic: "Texture & tone",
   },
   {
-    id: "eco-friendly-routine",
-    title: "Five Easy Ways to Make Your Routine More Eco-Friendly",
-    date: "25 Jan 2026",
-    image: "/images/journal/journal-mask.webp",
-    alt: "Face with a clay mask and a green leaf",
+    name: "Aisha Hussein",
+    quote:
+      "I tried UltraSkinRevive for the first time, and I was blown away by how quickly I saw results! My skin feels rejuvenated, and the fine lines around my eyes have softened. I’m definitely adding this to my daily skincare routine.",
+    highlight: "blown away by how quickly I saw results",
+    topic: "Fine lines",
+  },
+  {
+    name: "Noura Mohamed",
+    quote:
+      "I have very sensitive skin, and I’ve struggled to find a product that doesn’t irritate it. UltraSkinRevive is gentle, soothing, and provides great results. My skin feels nourished without any redness or irritation. I’m so happy with my purchase!",
+    highlight: "nourished without any redness or irritation",
+    topic: "Sensitive skin",
   },
 ];
 
-export const footerColumns = [
-  {
-    title: "Explore",
-    links: [
-      { label: "Shop", href: "#shop" },
-      { label: "Philosophy", href: "#philosophy" },
-      { label: "Offers", href: "#offers" },
-      { label: "Journal", href: "#journal" },
-      { label: "Sign up / Login", href: "#account" },
-    ],
-  },
-  {
-    title: "Follow us",
-    links: [
-      { label: "Instagram", href: brand.instagram },
-      { label: "Facebook", href: brand.facebook },
-    ],
-  },
-  {
-    title: "Contact us",
-    links: [
-      { label: brand.email, href: `mailto:${brand.email}` },
-      { label: brand.phone, href: "tel:+15550142290" },
-    ],
-  },
-];
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                            */
+/* ------------------------------------------------------------------ */
 
-export const formatPrice = (n: number) => `$${n}`;
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+export const formatPrice = (n: number) => usd.format(n);

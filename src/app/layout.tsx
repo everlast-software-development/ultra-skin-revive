@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Libre_Caslon_Condensed } from "next/font/google";
+import Loader from "@/components/layout/Loader";
 import SmoothScroll from "@/components/providers/SmoothScroll";
+import { LOADER_BOOT_SCRIPT } from "@/lib/loader-boot";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -20,17 +22,24 @@ const caslon = Libre_Caslon_Condensed({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
-    default: "Ultra Skin Revive — Honest skincare that truly works",
+    default: "Ultra Skin Revive — Science-driven beauty care",
     template: "%s · Ultra Skin Revive",
   },
   description:
-    "Clean, conscious, high-performance skincare. Fully disclosed formulas with proven botanical actives — kind to your skin and the planet.",
-  keywords: ["skincare", "clean beauty", "serum", "botanical", "vegan skincare"],
+    "Effective, safe and accessible aesthetic solutions: injectables, devices, makeup and skin care with visible results at smart, affordable prices.",
+  keywords: [
+    "aesthetic injectables",
+    "aesthetic devices",
+    "professional makeup",
+    "skin care",
+    "Dubai",
+    "Abu Dhabi",
+  ],
   openGraph: {
     title: "Ultra Skin Revive",
-    description: "Clean, conscious, high-performance skincare.",
+    description: "Natural confidence. Science-driven beauty care.",
     type: "website",
-    images: ["/images/hero/hero-serum.webp"],
+    images: ["/images/hero/hero-freckles.webp"],
   },
 };
 
@@ -46,13 +55,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* flag JS early so reveal-on-scroll content can start hidden without a flash */}
-        <script
-          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
-        />
+        {/* before the first paint: flag JS (reveal-on-scroll content can start hidden
+            without a flash) and, on the first page of a session, raise the loading screen */}
+        <script dangerouslySetInnerHTML={{ __html: LOADER_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-paper text-ink">
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          {/* first in <body>, so it is parsed (and painted) before any of the page */}
+          <Loader />
+          {children}
+        </SmoothScroll>
       </body>
     </html>
   );

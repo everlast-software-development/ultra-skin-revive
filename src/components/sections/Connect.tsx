@@ -27,6 +27,9 @@ const DUO_LEAD = 0.371;
 /** Photos are there as soon as they enter: the curtain drops from their top edge. */
 const photoReveal = { from: "top", start: "top 98%", duration: 1.2, ease: "revive", zoom: 1.14 } as const;
 
+/** The pill opens Instagram once data.ts has its address; until then it leads to the contact page. */
+const instagram = brand.socials.find((s) => s.label === "Instagram")?.href ?? null;
+
 /** One SplitReveal per line; flow-root keeps its mask margins from collapsing into ours. */
 const line = "flow-root";
 
@@ -107,8 +110,8 @@ export default function Connect() {
         {/* main portrait */}
         <div className="px-page">
           <ImageReveal
-            src="/images/connect/connect-sunlit.webp"
-            alt="Woman with a sleek bob lifting her face to warm sunlight, eyes closed"
+            src="/images/connect/connect-sunlight.webp"
+            alt="Woman with damp, shoulder-length hair resting in the sunlight, eyes closed"
             sizes="(min-width: 768px) 56vw, 92vw"
             className="mx-auto aspect-[1065/731] w-full bg-[#ddc6b6] md:w-[55.47vw]"
             {...photoReveal}
@@ -147,8 +150,8 @@ export default function Connect() {
           <div className="md:absolute md:left-[var(--page-x)] md:top-0 md:w-[15.1vw]">
             <div ref={touch} className="md:will-change-transform">
               <ImageReveal
-                src="/images/connect/connect-touch.webp"
-                alt="Smiling woman with eyes closed, pressing cream into her cheek"
+                src="/images/connect/connect-cream.webp"
+                alt="Laughing woman with eyes closed and a swipe of cream on her cheek"
                 sizes="(min-width: 768px) 16vw, 50vw"
                 className="aspect-[290/194] w-full bg-[#d8d4cf]"
                 {...photoReveal}
@@ -159,8 +162,8 @@ export default function Connect() {
           <div className="row-span-2 mt-10 md:absolute md:right-[var(--page-x)] md:top-[26.67vw] md:mt-0 md:w-[15.1vw]">
             <div ref={duo} className="md:will-change-transform">
               <ImageReveal
-                src="/images/connect/connect-duo.webp"
-                alt="Two women cheek to cheek with glowing, dewy skin"
+                src="/images/connect/connect-pair.webp"
+                alt="Two women side by side with glowing, dewy skin and pearl earrings"
                 sizes="(min-width: 768px) 16vw, 50vw"
                 className="aspect-[290/386] w-full bg-[#a4552f]"
                 {...photoReveal}
@@ -174,8 +177,11 @@ export default function Connect() {
             start="top 98%"
             className="md:absolute md:left-[var(--page-x)] md:top-[38.07vw] md:w-[15.1vw] md:-translate-y-full"
           >
-            <p className="text-balance text-[0.9375rem] leading-[1.3] text-ink-soft md:max-w-[16em] md:text-[clamp(0.8125rem,0.872vw,1.1rem)] md:leading-[1.15] md:text-wrap">
-              Get the latest skincare tips, rituals and new launches.
+            <p className="text-[0.9375rem] leading-[1.3] text-ink-soft md:max-w-[16em] md:text-[clamp(0.8125rem,0.872vw,1.1rem)] md:leading-[1.15]">
+              Achieve natural beauty with <span className="whitespace-nowrap">{brand.name}.</span>
+            </p>
+            <p className="mt-[0.7em] text-[0.9375rem] font-medium leading-[1.3] text-ink md:text-[clamp(0.8125rem,0.872vw,1.1rem)] md:leading-[1.15]">
+              @{brand.name}
             </p>
           </Reveal>
         </div>
@@ -187,14 +193,17 @@ export default function Connect() {
         className="mt-12 flex justify-center px-page md:mt-[max(1.5rem,2.69vw)]"
       >
         <div ref={pill} className="w-full max-w-[20rem] md:w-[max(16rem,16.67vw)] md:max-w-none">
-          <PillButton
-            href={brand.instagram}
-            external
-            icon={<InstagramIcon className="size-[clamp(18px,1.05vw,24px)]" />}
-          >
-            Instagram
-            <span className="sr-only"> (opens in a new tab)</span>
-          </PillButton>
+          {instagram ? (
+            <PillButton
+              href={instagram}
+              external
+              icon={<InstagramIcon className="size-[clamp(18px,1.05vw,24px)]" />}
+            >
+              Instagram
+            </PillButton>
+          ) : (
+            <PillButton href="/contact">Get in touch</PillButton>
+          )}
         </div>
       </Reveal>
     </section>

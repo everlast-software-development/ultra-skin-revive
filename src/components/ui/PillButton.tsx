@@ -1,3 +1,4 @@
+import SmartLink from "@/components/ui/SmartLink";
 import { cn } from "@/lib/cn";
 
 type Size = "md" | "lg";
@@ -56,7 +57,7 @@ export default function PillButton({
   external,
 }: Props) {
   return (
-    <a
+    <SmartLink
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={cn(
@@ -95,6 +96,6 @@ export default function PillButton({
           {icon ?? <ThinArrow />}
         </span>
       </span>
-    </a>
+    </SmartLink>
   );
 }

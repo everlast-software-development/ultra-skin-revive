@@ -1,12 +1,34 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 
 /** Keeps ScrollTrigger in sync with Lenis' virtual scroll position. */
 function ScrollTriggerSync() {
   useLenis(() => ScrollTrigger.update());
+  return null;
+}
+
+/**
+ * After a page change the router has already put the new page at the right
+ * place (top, anchor, or where the visitor left it): drop any scroll Lenis was
+ * still easing towards and measure the new page.
+ */
+function RouteSync() {
+  const pathname = usePathname();
+  const lenis = useLenis();
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    lenis?.start();
+    lenis?.resize();
+    lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [pathname, lenis]);
   return null;
 }
 
@@ -57,9 +79,13 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
         wheelMultiplier: 1,
         touchMultiplier: 1.4,
         anchors: { offset: -40 },
+        stopInertiaOnNavigate: true,
       }}
     >
       <ScrollTriggerSync />
+      <Suspense>
+        <RouteSync />
+      </Suspense>
       {children}
     </ReactLenis>
   );

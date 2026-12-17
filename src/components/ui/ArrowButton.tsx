@@ -2,6 +2,7 @@
 
 import { useRef, type ComponentPropsWithoutRef, type ReactNode, type RefObject } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import SmartLink from "./SmartLink";
 import { cn } from "@/lib/cn";
 
 export type ArrowVariant = "dark" | "light" | "muted";
@@ -209,9 +210,14 @@ export default function ArrowButton({
   if ("href" in rest && rest.href !== undefined) {
     const { href, ...anchorRest } = rest as { href: string } & ComponentPropsWithoutRef<"a">;
     return (
-      <a ref={ref as React.Ref<HTMLAnchorElement>} href={href} className={classes} {...anchorRest}>
+      <SmartLink
+        ref={ref as React.Ref<HTMLAnchorElement>}
+        href={href}
+        className={classes}
+        {...anchorRest}
+      >
         {inner}
-      </a>
+      </SmartLink>
     );
   }
   const buttonRest = rest as ComponentPropsWithoutRef<"button">;

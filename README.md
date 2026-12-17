@@ -1,8 +1,8 @@
 # Ultra Skin Revive
 
-A premium, motion-rich landing page for the Ultra Skin Revive skincare brand, built with
-**Next.js 16 (App Router)**, **Tailwind CSS v4**, **GSAP 3** (ScrollTrigger, SplitText,
-DrawSVG, Draggable, Inertia) and **Lenis** smooth scrolling.
+Website for Ultra Skin Revive: aesthetic injectables, devices, makeup and skin care. Built with
+**Next.js 16 (App Router)**, **Tailwind CSS v4**, **GSAP 3** (ScrollTrigger, SplitText, DrawSVG,
+Draggable, Inertia) and **Lenis** smooth scrolling.
 
 ## Run it
 
@@ -14,35 +14,54 @@ npm start       # serve the production build
 npm run lint
 ```
 
+Set `NEXT_PUBLIC_SITE_URL` to the public address when deploying (used for share images and links).
+
+## Pages
+
+| Route              | What                                                            |
+| ------------------ | --------------------------------------------------------------- |
+| `/`                | landing page: hero, values, the four lines, about, reviews       |
+| `/lines/[slug]`    | one line with all its products                                  |
+| `/products/[slug]` | product page                                                    |
+| `/contact`         | contact details, map and the "Send your question" form          |
+
+## Editing content
+
+- `src/lib/data.ts`: copy, contact details, social links, lines, reviews. Social icons appear as
+  soon as their `href` is filled in.
+- `src/lib/products.ts`: the catalogue (names, prices, SKUs and texts as on ultraskinrevive.com).
+- `public/images/products/<id>.webp` is the portrait crop for cards, `<id>-wide.webp` the whole photo.
+- `public/images/brand.webp` is the original logo, `brand-logo.webp` the trimmed one the site uses.
+
+When you replace a photo, give it a new file name: Next.js caches optimised images by name.
+
+## Not connected yet
+
+- **Contact form:** opens the visitor's own email app with the message filled in. Nothing is sent by
+  the site itself.
+- **Shop:** there is no cart, account or checkout. "Ask about this product" opens the contact form with
+  the product as its subject.
+
 ## Structure
 
 ```
 src/
-  app/
-    layout.tsx          fonts (Figtree + Libre Caslon Condensed), metadata, SmoothScroll provider
-    page.tsx            composes the sections
-    globals.css         design tokens (@theme), type utilities (display / title / serif-i / eyebrow)
+  app/                  routes, fonts, metadata, design tokens (globals.css)
   components/
-    providers/SmoothScroll.tsx   Lenis driven by gsap.ticker, synced with ScrollTrigger
-    layout/Header.tsx            fixed header: transparent over hero, frosted after, hide-on-scroll
-    layout/Footer.tsx            newsletter band + footer
-    sections/*                   Hero, Values, ExploreIntro, CollectionShowcase, Ethos, Offer, Journal, Connect
-    collection/*                 ProductCard + draggable ProductCarousel
-    anim/*                       SplitReveal, Reveal, Parallax, ImageReveal, DrawLine
-    ui/*                         ArrowButton, CircleLink, PillButton, Tag, Logo, icons
-  lib/
-    gsap.ts             single place where GSAP plugins are registered (+ custom eases)
-    data.ts             all copy: products, values, journal posts, footer links
-public/images/          WebP photography generated with Figma AI (Figma file: "Ultra Skin Revive — Site Imagery")
+    layout/             header, footer
+    sections/           sections of the landing page
+    lines/              the lines on the landing page (phone sliders) and the line pages
+    product/            product page
+    contact/            contact page
+    collection/         product card and draggable rail
+    anim/               SplitReveal, Reveal, Parallax, ImageReveal, DrawLine
+    ui/                 buttons, links, logo, icons
+    providers/          SmoothScroll: Lenis driven by gsap.ticker, synced with ScrollTrigger
+  lib/                  data, products, GSAP setup
 ```
-
-## Editing content
-
-All text, products and prices live in `src/lib/data.ts`. Product images are in
-`public/images/products/` (1024×1280, background colour matches the card colour).
 
 ## Motion notes
 
-- Smooth scroll: Lenis (`lerp 0.085`) runs on GSAP's ticker so scroll and ScrollTrigger share one frame loop.
-- All animations respect `prefers-reduced-motion`.
+- Lenis runs on GSAP's ticker, so scroll and ScrollTrigger share one frame loop.
 - GSAP plugins are imported only from `@/lib/gsap`.
+- All animations respect `prefers-reduced-motion`.

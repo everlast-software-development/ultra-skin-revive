@@ -8,6 +8,7 @@ import {
   type ArrowSize,
   type ArrowVariant,
 } from "./ArrowButton";
+import SmartLink from "./SmartLink";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -42,7 +43,7 @@ export default function CircleLink({
   useMagnetic(ref, true, 0.2);
 
   return (
-    <a
+    <SmartLink
       ref={ref}
       href={href}
       className={cn(
@@ -60,6 +61,6 @@ export default function CircleLink({
       >
         {children}
       </span>
-    </a>
+    </SmartLink>
   );
 }
